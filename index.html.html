@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Caixa Registradora</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #add8e6; /* Azul claro */
+    }
+
+    .container {
+      width: 400px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #fff;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    input,
+    button {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .result {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .result p {
+      font-size: 18px;
+      margin: 5px 0;
+    }
+
+    .error {
+      color: red;
+      font-size: 14px;
+    }
+
+    .produtos-list {
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+
+    .produto-item {
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Caixa Registradora</h1>
+
+    <label for="produto">Preço do Produto:</label>
+    <input type="number" id="produto" placeholder="Digite o valor do produto" step="0.01" min="0" />
+
+    <button id="btnAdicionarProduto">Adicionar Produto</button>
+
+    <div class="produtos-list">
+      <h3>Produtos Adicionados:</h3>
+      <ul id="lista-produtos"></ul>
+    </div>
+
+    <div class="result">
+      <p><strong>Total da Compra: R$ <span id="total">0.00</span></strong></p>
+      <label for="dinheiro">Dinheiro Pago:</label>
+      <input type="number" id="dinheiro" placeholder="Digite o valor pago" step="0.01" min="0" />
+      <button id="btnCalcularTroco">Calcular Troco</button>
+
+      <p id="troco" class="result"></p>
+      <p id="erro" class="error"></p>
+    </div>
+  </div>
+
+  <script>
+    window.onload = function () {
+      let totalCompra = 0;
+      let contadorProdutos = 1;
+      let produtos = [];
+
+      function adicionarProduto() {
+        const valorProduto = parseFloat(document.getElementById('produto').value);
+
+        if (isNaN(valorProduto) || valorProduto <= 0) {
+          alert('Por favor, insira um valor válido para o produto.');
+          return;
+        }
+
+        produtos.push({ id: contadorProdutos, valor: valorProduto });
+        totalCompra += valorProduto;
+        document.getElementById('total').textContent = totalCompra.toFixed(2);
+        document.getElementById('produto').value = '';
+        contadorProdutos++;
+        exibirProdutos();
+      }
+
+      function exibirProdutos() {
+        const listaProdutos = document.getElementById('lista-produtos');
+        listaProdutos.innerHTML = '';
+
+        produtos.forEach((produto) => {
+          const li = document.createElement('li');
+          li.classList.add('produto-item');
+          li.textContent = `Produto ${produto.id}: R$ ${produto.valor.toFixed(2)}`;
+          listaProdutos.appendChild(li);
+        });
+      }
+
+      function calcularTroco() {
+        const dinheiroPago = parseFloat(document.getElementById('dinheiro').value);
+        const erroElement = document.getElementById('erro');
+        erroElement.textContent = '';
+
+        if (isNaN(dinheiroPago) || dinheiroPago < 0) {
+          erroElement.textContent = 'Por favor, insira um valor válido para o pagamento.';
+          return;
+        }
+
+        if (dinheiroPago < totalCompra) {
+          erroElement.textContent = 'Valor pago é insuficiente para cobrir o total da compra.';
+          document.getElementById('troco').textContent = '';
+          return;
+        }
+
+        const troco = dinheiroPago - totalCompra;
+        document.getElementById('troco').textContent = `Troco: R$ ${troco.toFixed(2)}`;
+      }
+
+      // EVENTOS DOS BOTÕES
+      document
+        .getElementById('btnAdicionarProduto')
+        .addEventListener('click', adicionarProduto);
+
+      document
+        .getElementById('btnCalcularTroco')
+        .addEventListener('click', calcularTroco);
+    };
+  </script>
+</body>
+</html>
